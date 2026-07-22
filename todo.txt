@@ -2,7 +2,6 @@
 (A) 2026-07-22 tail - Print the last N lines of a file
 (B) 2026-07-22 md5sum - Compute MD5 hash of files
 (C) 2026-07-22 yes - Print a string repeatedly
-(C) 2026-07-22 uptime - Show system uptime
 2026-07-22 wc - Count lines, words, and bytes
 2026-07-22 tee - Read stdin and write to stdout + files
 2026-07-22 uniq - Remove adjacent duplicate lines
@@ -11,7 +10,6 @@
 2026-07-22 sleep - Delay for a given time
 2026-07-22 true - Exit with success (code 0)
 2026-07-22 false - Exit with failure (code 1)
-2026-07-22 pwd - Print working directory
 2026-07-22 basename - Strip directory from path
 2026-07-22 dirname - Strip filename from path
 2026-07-22 realpath - Resolve to absolute path
