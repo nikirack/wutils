@@ -1,15 +1,10 @@
-name: CI
+name: Release
 
 on:
   workflow_dispatch:
-    inputs:
-      version:
-        description: Release version (e.g. v0.1.0). Leave empty to just build.
-        required: false
-        type: string
 
 jobs:
-  build:
+  release:
     runs-on: windows-latest
 
     steps:
@@ -20,8 +15,13 @@ jobs:
       - run: cargo build --release
       - run: cargo test
 
-      - if: inputs.version != ''
-        name: Package binaries
+      - name: Get version
+        shell: bash
+        run: |
+          version=$(grep '^version =' Cargo.toml | head -1 | sed 's/.*"\(.*\)".*/\1/')
+          echo "VERSION=$version" >> $GITHUB_ENV
+
+      - name: Package binaries
         shell: bash
         run: |
           mkdir -p dist
@@ -29,11 +29,10 @@ jobs:
             cp target/release/${bin}.exe dist/
           done
           cd dist
-          7z a ../wutils-${{ inputs.version }}-x86_64.zip *
+          7z a ../wutils-${{ env.VERSION }}-x86_64.zip *
 
-      - if: inputs.version != ''
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.version }}
+          tag_name: v${{ env.VERSION }}
           files: wutils-*
           fail_on_unmatched: true
