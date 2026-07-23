@@ -45,6 +45,7 @@ fn main() -> std::io::Result<()> {
 
             OpenOptions::new()
                 .create(true)
+                .truncate(false)
                 .write(true)
                 .open(&file)?;
         }
