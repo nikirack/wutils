@@ -2,3 +2,8 @@
 members = ["crates/*"]
 resolver = "2"
 
+[workspace.package]
+name = "wutils"
+version = "0.1.0"
+edition = "2024"
+
