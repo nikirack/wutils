@@ -60,7 +60,7 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
 name = "base64-tool"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64",
  "clap",
@@ -179,12 +179,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
-name = "hex"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
-
-[[package]]
 name = "hybrid-array"
 version = "0.4.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -242,10 +236,9 @@ dependencies = [
 
 [[package]]
 name = "sha256sum-tool"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
- "hex",
  "sha2",
 ]
 
@@ -268,14 +261,14 @@ dependencies = [
 
 [[package]]
 name = "time-tool"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
 ]
 
 [[package]]
 name = "touch-tool"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "filetime",
@@ -301,7 +294,7 @@ checksum = "06abde3611657adf66d383f00b093d7faecc7fa57071cce2578660c9f1010821"
 
 [[package]]
 name = "which-tool"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
 ]
@@ -319,4 +312,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
 dependencies = [
  "windows-link",
+]
+
+[[package]]
+name = "wutils"
+version = "0.2.0"
+dependencies = [
+ "base64-tool",
+ "clap",
+ "sha256sum-tool",
+ "time-tool",
+ "touch-tool",
+ "which-tool",
 ]

@@ -1,0 +1,17 @@
+[package]
+name = "wutils"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "wutils"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6.3", features = ["derive"] }
+
+base64-tool = { path = "../base64-tool" }
+sha256sum-tool = { path = "../sha256sum-tool" }
+time-tool = { path = "../time-tool" }
+touch-tool = { path = "../touch-tool" }
+which-tool = { path = "../which-tool" }

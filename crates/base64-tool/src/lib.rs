@@ -1,7 +1,8 @@
-use clap::{CommandFactory, Parser};
 use base64::{engine::general_purpose, Engine};
-use std::env;
+use clap::{Command, CommandFactory, Parser};
+use std::ffi::OsString;
 use std::io::{self, IsTerminal, Read};
+use std::process::ExitCode;
 
 #[derive(Parser)]
 #[command(
@@ -19,13 +20,19 @@ struct Args {
     string: Option<String>,
 }
 
-fn main() {
-    if env::args().len() == 1 && io::stdin().is_terminal() {
+/// The clap definition for this tool, used to build the `wutils` help output.
+pub fn command() -> Command {
+    Args::command()
+}
+
+/// Run the tool. `args` is the full argument list, including the program name.
+pub fn run(args: Vec<OsString>) -> ExitCode {
+    if args.len() == 1 && io::stdin().is_terminal() {
         Args::command().print_help().unwrap();
-        return;
+        return ExitCode::SUCCESS;
     }
 
-    let args = Args::parse();
+    let args = Args::parse_from(args);
 
     let input = match args.string {
         Some(s) => s,
@@ -36,13 +43,15 @@ fn main() {
         }
     };
 
-    let input = input.trim_end_matches(&['\r', '\n']).to_string();
+    let input = input.trim_end_matches(['\r', '\n']).to_string();
 
     if args.encode {
         encode(&input);
     } else if args.decode {
         decode(&input);
     }
+
+    ExitCode::SUCCESS
 }
 
 fn encode(string: &str) {
