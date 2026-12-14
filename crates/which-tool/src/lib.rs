@@ -1,7 +1,9 @@
-use clap::{CommandFactory, Parser};
+use clap::{Command, CommandFactory, Parser};
 use std::env;
+use std::ffi::OsString;
 use std::io::{self, IsTerminal};
 use std::path::{Path, PathBuf};
+use std::process::ExitCode;
 
 #[derive(Parser)]
 #[command(
@@ -16,6 +18,41 @@ struct Args {
 
     /// The command to locate
     command: String,
+}
+
+/// The clap definition for this tool, used to build the `wutils` help output.
+pub fn command() -> Command {
+    Args::command()
+}
+
+/// Run the tool. `args` is the full argument list, including the program name.
+pub fn run(args: Vec<OsString>) -> ExitCode {
+    if args.len() == 1 && io::stdin().is_terminal() {
+        Args::command().print_help().unwrap();
+        return ExitCode::SUCCESS;
+    }
+
+    let args = Args::parse_from(args);
+
+    if args.all {
+        let list = find_all_commands(&args.command);
+
+        if list.is_empty() {
+            println!("not found");
+            return ExitCode::SUCCESS;
+        }
+
+        for prog in list {
+            println!("{}", prog.display());
+        }
+    } else {
+        match find_command(&args.command) {
+            Some(prog) => println!("{}", prog.display()),
+            None => println!("not found"),
+        }
+    }
+
+    ExitCode::SUCCESS
 }
 
 fn test_path(path: &Path) -> Option<PathBuf> {
@@ -64,38 +101,10 @@ fn find_all_commands(program: &str) -> Vec<std::path::PathBuf> {
     for folder in env::split_paths(&path) {
         let candidate = folder.join(program);
 
-        match test_path(&candidate) {
-            Some(found) => list.push(found),
-            None => {}
+        if let Some(found) = test_path(&candidate) {
+            list.push(found);
         }
     }
 
     list
 }
-
-fn main() {
-    if env::args().len() == 1 && io::stdin().is_terminal() {
-        Args::command().print_help().unwrap();
-        return;
-    }
-
-    let args = Args::parse();
-
-    if args.all {
-        let list = find_all_commands(&args.command);
-
-        if list.is_empty() {
-            println!("not found");
-            return;
-        }
-
-        for prog in list {
-            println!("{}", prog.display());
-        }
-    } else {
-        match find_command(&args.command) {
-            Some(prog) => println!("{}", prog.display()),
-            None => println!("not found"),
-        }
-    }
-} 

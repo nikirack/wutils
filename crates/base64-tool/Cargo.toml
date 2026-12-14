@@ -1,11 +1,7 @@
 [package]
 name = "base64-tool"
-version = "0.1.0"
-edition = "2024"
-
-[[bin]]
-name = "base64"
-path = "src/main.rs"
+version.workspace = true
+edition.workspace = true
 
 [dependencies]
 base64 = "0.22.1"

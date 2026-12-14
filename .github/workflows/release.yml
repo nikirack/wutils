@@ -23,18 +23,14 @@ jobs:
           version=$(grep '^version =' Cargo.toml | head -1 | sed 's/.*"\(.*\)".*/\1/')
           echo "VERSION=$version" >> $GITHUB_ENV
 
-      - name: Package binaries
+      - name: Package binary
         shell: bash
         run: |
           mkdir -p dist
-          for bin in base64 sha256sum touch time which; do
-            cp target/release/${bin}.exe dist/
-          done
-          cd dist
-          7z a ../wutils-${{ env.VERSION }}-x86_64.zip *
+          cp target/release/wutils.exe dist/wutils.exe
 
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
-          files: wutils-*
+          files: dist/wutils.exe
           fail_on_unmatched_files: true

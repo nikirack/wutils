@@ -1,11 +1,7 @@
 [package]
 name = "time-tool"
-version = "0.1.0"
-edition = "2024"
-
-[[bin]]
-name = "time"
-path = "src/main.rs"
+version.workspace = true
+edition.workspace = true
 
 [dependencies]
 clap = { version = "4.6.3", features = ["derive"] }
