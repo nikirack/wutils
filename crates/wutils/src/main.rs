@@ -39,6 +39,11 @@ const TOOLS: &[Tool] = &[
         command: which_tool::command,
         run: which_tool::run,
     },
+    Tool {
+        name: "qr",
+        command: qr_tool::command,
+        run: qr_tool::run,
+    }
 ];
 
 fn main() -> ExitCode {

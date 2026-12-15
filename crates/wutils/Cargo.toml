@@ -15,3 +15,4 @@ sha256sum-tool = { path = "../sha256sum-tool" }
 time-tool = { path = "../time-tool" }
 touch-tool = { path = "../touch-tool" }
 which-tool = { path = "../which-tool" }
+qr-tool = { path = "../qr-tool" }
