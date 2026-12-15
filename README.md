@@ -15,6 +15,7 @@ wutils <COMMAND> [ARGS...]
 | `touch` | Create a file or update file timestamps |
 | `time` | Measure command execution time |
 | `which` | Locate a command in PATH |
+| `qr` | Generate a qr code in the terminal |
 
 ```powershell
 wutils base64 -e "hello"
@@ -23,16 +24,6 @@ wutils time cargo build
 ```
 
 `wutils --help` lists every command, and `wutils <COMMAND> --help` shows the options for a single one.
-
-### Standalone names
-
-The binary also dispatches on the name it was invoked by, so a copy or hardlink
-named after a tool works without the `wutils` prefix:
-
-```powershell
-New-Item -ItemType HardLink -Path base64.exe -Target wutils.exe
-.\base64 -e "hello"
-```
 
 ## Install
 
