@@ -6,11 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 #[derive(Parser)]
-#[command(
-    name = "which",
-    about = "Locate a command in PATH",
-    after_help = "Part of the Nikirack Util Collection"
-)]
+#[command(name = "which", about = "Locate a command in PATH")]
 struct Args {
     /// Show all matches
     #[arg(short, long)]
@@ -38,21 +34,27 @@ pub fn run(args: Vec<OsString>) -> ExitCode {
         let list = find_all_commands(&args.command);
 
         if list.is_empty() {
-            println!("not found");
-            return ExitCode::SUCCESS;
+            eprintln!("not found");
+            return ExitCode::FAILURE;
         }
 
         for prog in list {
             println!("{}", prog.display());
         }
+
+        ExitCode::SUCCESS
     } else {
         match find_command(&args.command) {
-            Some(prog) => println!("{}", prog.display()),
-            None => println!("not found"),
+            Some(prog) => {
+                println!("{}", prog.display());
+                ExitCode::SUCCESS
+            }
+            None => {
+                eprintln!("not found");
+                ExitCode::FAILURE
+            }
         }
     }
-
-    ExitCode::SUCCESS
 }
 
 fn test_path(path: &Path) -> Option<PathBuf> {
@@ -60,10 +62,8 @@ fn test_path(path: &Path) -> Option<PathBuf> {
         if path.exists() {
             return Some(path.to_path_buf());
         }
-
     } else {
-        let pathext = env::var("PATHEXT")
-            .expect("PATHEXT missing");
+        let pathext = env::var("PATHEXT").expect("PATHEXT missing");
         let extentions = pathext.split(";");
         for extention in extentions {
             let candidate = path.with_extension(extention.trim_start_matches(".").to_lowercase());
@@ -76,8 +76,7 @@ fn test_path(path: &Path) -> Option<PathBuf> {
 }
 
 fn find_command(program: &str) -> Option<std::path::PathBuf> {
-    let path = env::var("PATH")
-        .expect("PATH is missing");
+    let path = env::var("PATH").expect("PATH is missing");
 
     for folder in env::split_paths(&path) {
         let candidate = folder.join(program);
@@ -95,8 +94,7 @@ fn find_command(program: &str) -> Option<std::path::PathBuf> {
 fn find_all_commands(program: &str) -> Vec<std::path::PathBuf> {
     let mut list = Vec::new();
 
-    let path = env::var("PATH")
-        .expect("PATH is missing");
+    let path = env::var("PATH").expect("PATH is missing");
 
     for folder in env::split_paths(&path) {
         let candidate = folder.join(program);

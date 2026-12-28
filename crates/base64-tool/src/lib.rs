@@ -1,14 +1,11 @@
-use base64::{engine::general_purpose, Engine};
+use base64::{Engine, engine::general_purpose::STANDARD};
 use clap::{Command, CommandFactory, Parser};
 use std::ffi::OsString;
 use std::io::{self, IsTerminal, Read};
 use std::process::ExitCode;
 
 #[derive(Parser)]
-#[command(
-    name = "base64",
-    about = "Encode or decode Base64",
-)]
+#[command(name = "base64", about = "Encode or decode Base64")]
 struct Args {
     #[arg(short = 'e', long = "encode", group = "mode")]
     encode: bool,
@@ -46,23 +43,31 @@ pub fn run(args: Vec<OsString>) -> ExitCode {
     let input = input.trim_end_matches(['\r', '\n']).to_string();
 
     if args.encode {
-        encode(&input);
+        encode(&input)
     } else if args.decode {
-        decode(&input);
+        decode(&input)
+    } else {
+        eprintln!("Please provide the mode");
+        ExitCode::FAILURE
     }
+}
+
+fn encode(string: &str) -> ExitCode {
+    let encoded = STANDARD.encode(string);
+    println!("{}", encoded);
 
     ExitCode::SUCCESS
 }
 
-fn encode(string: &str) {
-    let encoded = general_purpose::STANDARD.encode(string);
-    println!("{}", encoded);
-}
+fn decode(string: &str) -> ExitCode {
+    if !STANDARD.decode(string).is_ok() {
+        eprintln!("The provided input is not valid base64");
+        return ExitCode::FAILURE;
+    }
 
-fn decode(string: &str) {
-    let decoded = general_purpose::STANDARD
-        .decode(string)
-        .unwrap();
+    let decoded = STANDARD.decode(string).unwrap();
     let text = String::from_utf8(decoded).unwrap();
     println!("{}", text);
+
+    ExitCode::SUCCESS
 }

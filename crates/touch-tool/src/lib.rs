@@ -7,10 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 #[derive(Parser)]
-#[command(
-    name = "touch",
-    about = "Create files or update their timestamps"
-)]
+#[command(name = "touch", about = "Create files or update their timestamps")]
 struct Args {
     /// Change the access timestamp only
     #[arg(short = 'a')]
