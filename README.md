@@ -50,3 +50,15 @@ cargo build --release
 ```
 
 This produces a single `target/release/wutils.exe`.
+
+## License
+
+This project is licensed under the **GNU General Public License v3.0 or later (GPL-3.0-or-later)**.
+
+You are free to use, study, modify, and redistribute this software under the terms of the license.
+
+See the [LICENSE](LICENSE) file for the full license text.
+
+SPDX-License-Identifier: GPL-3.0-or-later
+
+Copyright (C) 2026 Nikirack

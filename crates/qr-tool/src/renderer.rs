@@ -1,4 +1,4 @@
-use qrcode::{QrCode, Color};
+use qrcode::{Color, QrCode};
 
 pub fn render(qr: &QrCode, inverted: bool) -> Vec<String> {
     let width = qr.width();
@@ -29,9 +29,9 @@ pub fn render(qr: &QrCode, inverted: bool) -> Vec<String> {
             }
 
             let ch = match (top, bottom) {
-                (Color::Dark, Color::Dark)   => '█',
-                (Color::Dark, Color::Light)  => '▀',
-                (Color::Light, Color::Dark)  => '▄',
+                (Color::Dark, Color::Dark) => '█',
+                (Color::Dark, Color::Light) => '▀',
+                (Color::Light, Color::Dark) => '▄',
                 (Color::Light, Color::Light) => ' ',
             };
 

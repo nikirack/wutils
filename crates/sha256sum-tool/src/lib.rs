@@ -7,10 +7,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 #[derive(Parser)]
-#[command(
-    name = "sha256sum",
-    about = "Compute SHA256 hash of files",
-)]
+#[command(name = "sha256sum", about = "Compute SHA256 hash of files")]
 struct Args {
     /// Files to hash
     files: Vec<PathBuf>,
@@ -38,12 +35,19 @@ pub fn run(args: Vec<OsString>) -> ExitCode {
             match File::open(path) {
                 Ok(file) => {
                     let hash = hash_reader(file);
-                    let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+                    let name = path
+                        .file_name()
+                        .unwrap_or(path.as_os_str())
+                        .to_string_lossy();
                     println!("{hash}  {name}");
                 }
                 Err(e) => {
-                    let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+                    let name = path
+                        .file_name()
+                        .unwrap_or(path.as_os_str())
+                        .to_string_lossy();
                     eprintln!("sha256sum: {name}: {e}");
+                    return ExitCode::FAILURE;
                 }
             }
         }

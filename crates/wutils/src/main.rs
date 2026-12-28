@@ -43,7 +43,7 @@ const TOOLS: &[Tool] = &[
         name: "qr",
         command: qr_tool::command,
         run: qr_tool::run,
-    }
+    },
 ];
 
 fn main() -> ExitCode {
@@ -96,7 +96,11 @@ fn dispatch(args: Vec<OsString>) -> ExitCode {
 
 /// Handles `wutils help [command]`.
 fn help_command(args: &[OsString]) -> ExitCode {
-    match args.first().and_then(|arg| arg.to_str()).and_then(find_tool) {
+    match args
+        .first()
+        .and_then(|arg| arg.to_str())
+        .and_then(find_tool)
+    {
         Some(tool) => print_tool_help(tool),
         None => print_help(),
     }

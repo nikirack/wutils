@@ -1,16 +1,13 @@
 use clap::{Command, CommandFactory, Parser, ValueEnum};
+use qrcode::QrCode;
 use std::ffi::OsString;
 use std::io::{self, IsTerminal, Read};
 use std::process::ExitCode;
-use qrcode::QrCode;
 
 mod renderer;
 
 #[derive(Parser)]
-#[command(
-    name = "qr",
-    about = "Generate QR codes in your terminal",
-)]
+#[command(name = "qr", about = "Generate QR codes in your terminal")]
 struct Args {
     /// Text or URL to encode (reads stdin if omitted)
     text: Option<String>,
@@ -56,13 +53,10 @@ pub fn run(args: Vec<OsString>) -> ExitCode {
         }
     };
 
-
     if input.is_empty() {
         eprintln!("qr: input cannot be empty");
         return ExitCode::FAILURE;
     }
-
-
 
     let input = input.trim_end_matches(['\r', '\n']);
 
@@ -88,17 +82,17 @@ fn generate(input: &str, theme: Theme, border: bool) -> ExitCode {
             "█"
         } else {
             " "
-        }; 
+        };
 
         let thich_border_ch = border_ch.repeat(2);
 
-        println!("{}", border_ch.repeat(width+4));
+        println!("{}", border_ch.repeat(width + 4));
 
         for row in &rendered {
             println!("{thich_border_ch}{row}{thich_border_ch}");
         }
 
-        println!("{}", border_ch.repeat(width+4));
+        println!("{}", border_ch.repeat(width + 4));
     } else {
         for row in &rendered {
             println!("{row}");

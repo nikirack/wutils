@@ -2,6 +2,7 @@
 name = "sha256sum-tool"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [dependencies]
 clap = { version = "4.6.3", features = ["derive"] }
