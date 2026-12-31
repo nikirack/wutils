@@ -60,14 +60,22 @@ fn encode(string: &str) -> ExitCode {
 }
 
 fn decode(string: &str) -> ExitCode {
-    if !STANDARD.decode(string).is_ok() {
-        eprintln!("The provided input is not valid base64");
-        return ExitCode::FAILURE;
+    let decoded = match STANDARD.decode(string) {
+        Ok(decoded) => decoded,
+        Err(_) => {
+            eprintln!("The provided input is not valid base64");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    match String::from_utf8(decoded) {
+        Ok(text) => {
+            print!("{text}");
+            ExitCode::SUCCESS
+        },
+        Err(_) => {
+            eprintln!("Decoded data is not valid UTF-8");
+            ExitCode::FAILURE
+        }
     }
-
-    let decoded = STANDARD.decode(string).unwrap();
-    let text = String::from_utf8(decoded).unwrap();
-    println!("{}", text);
-
-    ExitCode::SUCCESS
 }
