@@ -43,39 +43,101 @@ pub fn run(args: Vec<OsString>) -> ExitCode {
     let input = input.trim_end_matches(['\r', '\n']).to_string();
 
     if args.encode {
-        encode(&input)
+        println!("{}", encode(&input));
+        ExitCode::SUCCESS
     } else if args.decode {
-        decode(&input)
+        match decode(&input) {
+            Ok(text) => {
+                print!("{text}");
+                ExitCode::SUCCESS
+            }
+            Err(DecodeError::InvalidBase64) => {
+                eprintln!("The provided input is not valid base64");
+                ExitCode::FAILURE
+            }
+            Err(DecodeError::InvalidUtf8) => {
+                eprintln!("Decoded data is not valid UTF-8");
+                ExitCode::FAILURE
+            }
+        }
     } else {
         eprintln!("Please provide the mode");
         ExitCode::FAILURE
     }
 }
 
-fn encode(string: &str) -> ExitCode {
-    let encoded = STANDARD.encode(string);
-    println!("{}", encoded);
-
-    ExitCode::SUCCESS
+#[derive(Debug, PartialEq, Eq)]
+enum DecodeError {
+    InvalidBase64,
+    InvalidUtf8,
 }
 
-fn decode(string: &str) -> ExitCode {
-    let decoded = match STANDARD.decode(string) {
-        Ok(decoded) => decoded,
-        Err(_) => {
-            eprintln!("The provided input is not valid base64");
-            return ExitCode::FAILURE;
-        }
-    };
+fn encode(input: &str) -> String {
+    STANDARD.encode(input)
+}
 
-    match String::from_utf8(decoded) {
-        Ok(text) => {
-            print!("{text}");
-            ExitCode::SUCCESS
-        },
-        Err(_) => {
-            eprintln!("Decoded data is not valid UTF-8");
-            ExitCode::FAILURE
+fn decode(input: &str) -> Result<String, DecodeError> {
+    let decoded = STANDARD
+        .decode(input)
+        .map_err(|_| DecodeError::InvalidBase64)?;
+
+    String::from_utf8(decoded).map_err(|_| DecodeError::InvalidUtf8)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encodes_empty_input() {
+        assert_eq!(encode(""), "");
+    }
+
+    #[test]
+    fn encodes_known_values() {
+        assert_eq!(encode("hello"), "aGVsbG8=");
+        assert_eq!(encode("hello world"), "aGVsbG8gd29ybGQ=");
+        assert_eq!(encode("hello ✓"), "aGVsbG8g4pyT");
+    }
+
+    #[test]
+    fn decodes_empty_input() {
+        assert_eq!(decode("").unwrap(), "");
+    }
+
+    #[test]
+    fn decodes_known_values() {
+        assert_eq!(decode("aGVsbG8=").unwrap(), "hello");
+        assert_eq!(decode("aGVsbG8gd29ybGQ=").unwrap(), "hello world");
+        assert_eq!(decode("aGVsbG8g4pyT").unwrap(), "hello ✓");
+    }
+
+    #[test]
+    fn round_trips_text() {
+        let inputs = [
+            "",
+            "a",
+            "hello",
+            "hello world",
+            "line 1\nline 2",
+            "✓",
+            "hello ✓",
+        ];
+
+        for input in inputs {
+            assert_eq!(decode(&encode(input)).unwrap(), input);
         }
+    }
+
+    #[test]
+    fn rejects_invalid_base64() {
+        assert_eq!(decode("not base64!"), Err(DecodeError::InvalidBase64));
+        assert_eq!(decode("aGVsbG8"), Err(DecodeError::InvalidBase64));
+        assert_eq!(decode("a"), Err(DecodeError::InvalidBase64));
+    }
+
+    #[test]
+    fn rejects_non_utf8_decoded_data() {
+        assert_eq!(decode("/w=="), Err(DecodeError::InvalidUtf8));
     }
 }
