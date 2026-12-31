@@ -1,10 +1,10 @@
 use clap::{Command, CommandFactory, Parser};
-use filetime::{FileTime, set_file_atime, set_file_mtime, set_file_times};
 use std::ffi::OsString;
-use std::fs::OpenOptions;
+use std::fs::{FileTimes, OpenOptions, set_times};
 use std::io::{self, IsTerminal};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::time::SystemTime;
 
 #[derive(Parser)]
 #[command(name = "touch", about = "Create files or update their timestamps")]
@@ -44,7 +44,7 @@ pub fn run(args: Vec<OsString>) -> ExitCode {
         files,
     } = Args::parse_from(args);
 
-    let now = FileTime::now();
+    let now = SystemTime::now();
 
     for file in files {
         if let Err(e) = touch(&file, now, access, modify, no_create) {
@@ -58,7 +58,7 @@ pub fn run(args: Vec<OsString>) -> ExitCode {
 
 fn touch(
     file: &Path,
-    now: FileTime,
+    now: SystemTime,
     access: bool,
     modify: bool,
     no_create: bool,
@@ -75,15 +75,13 @@ fn touch(
             .open(file)?;
     }
 
-    if access && modify {
-        set_file_times(file, now, now)?;
-    } else if access {
-        set_file_atime(file, now)?;
-    } else if modify {
-        set_file_mtime(file, now)?;
-    } else {
-        set_file_times(file, now, now)?;
+    let mut times = FileTimes::new();
+    if access || !modify {
+        times = times.set_accessed(now);
+    }
+    if modify || !access {
+        times = times.set_modified(now);
     }
 
-    Ok(())
+    set_times(file, times)
 }
